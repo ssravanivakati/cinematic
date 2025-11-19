@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cinematic Wave</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:#050608;color:#fff;font-family:'Poppins',sans-serif;}
+
+.topnav{
+    width:100%;background:#111216;padding:18px 70px;display:flex;justify-content:space-between;
+    align-items:center;position:fixed;top:0;left:0;z-index:200;box-shadow:0 10px 25px rgba(0,0,0,0.6);
+}
+.topnav h1{font-size:30px;font-weight:800;letter-spacing:2px;}
+.topnav ul{list-style:none;display:flex;gap:30px;align-items:center;}
+.topnav li{position:relative;}
+.topnav a{color:#bfbfbf;text-decoration:none;font-size:14px;letter-spacing:1px;transition:0.3s;}
+.topnav a:hover{color:#fff;text-shadow:0 0 8px rgba(255,255,255,0.6);}
+
+.dropdown-menu{
+    position:absolute;top:32px;left:0;background:#181922;padding:10px 0;border-radius:10px;
+    min-width:150px;display:none;box-shadow:0 10px 25px rgba(0,0,0,0.8);
+}
+.dropdown-menu a{display:block;padding:6px 16px;font-size:13px;}
+.dropdown:hover .dropdown-menu{display:block;}
+
+.side-nav{
+    position:fixed;right:25px;top:50%;transform:translateY(-50%);z-index:150;
+    display:flex;flex-direction:column;gap:14px;
+}
+.side-nav a{
+    width:11px;height:11px;border-radius:50%;border:2px solid #ff4e88;
+    background:transparent;box-shadow:0 0 8px rgba(255,78,136,.4);transition:.3s;
+}
+.side-nav a:hover,.active-dot{background:#ff4e88;}
+
+.hero{
+    width:100%;height:100vh;background:url("https://wallpapercave.com/wp/wp8021244.jpg") center/cover no-repeat;
+    position:relative;margin-top:75px;display:flex;align-items:center;justify-content:center;text-align:center;
+}
+.hero::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(to top,rgba(5,6,10,0.9) 10%,rgba(0,0,0,0.55));
+}
+.hero-content{
+    position:relative;z-index:2;max-width:700px;
+    animation:fadeUp 1.6s ease-out forwards;opacity:0;transform:translateY(30px);
+}
+.hero-content h2{font-size:62px;font-weight:800;text-transform:uppercase;letter-spacing:4px;}
+.hero-accent{color:#ff4e88;}
+.hero-content p{margin-top:15px;font-size:18px;opacity:.9;}
+
+.btn{
+    padding:12px 28px;border-radius:30px;border:2px solid #fff;text-decoration:none;color:white;
+    margin:18px 10px;display:inline-block;font-size:14px;letter-spacing:1px;transition:0.3s;
+}
+.btn-primary{
+    background:#ff4e88;border:none;box-shadow:0 0 15px rgba(255,78,136,0.7);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 18px rgba(255,255,255,0.4);}
+
+section{padding:100px 80px;min-height:100vh;position:relative;}
+.section-bg::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,0.6);z-index:0;}
+.section-inner{position:relative;z-index:2;}
+
+#languages{background:url("https://static1.colliderimages.com/wordpress/wp-content/uploads/2023/08/epic-space-wallpaper.jpg") center/cover fixed;}
+#synopsis{background:url("https://i.ytimg.com/vi/_Kep3o4LJ2U/maxresdefault.jpg?sqp=-oaymwEmCIAKENAF8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGFEgXyhlMA8=&rs=AOn4CLBTbx0nfbUyoVXV0-DWAHvBmmR0Fw") center/cover fixed;}
+#about{background:url("https://img.freepik.com/premium-photo/cinematic-theme-with-glitter-with-particles-dark-background_510351-26.jpg") center/cover fixed;}
+#contact{background:url("https://img.freepik.com/premium-photo/cinematic-theme-with-cloudy-galaxy-dark-background-luxury-elegant-style-cinema-theme-3d-illustration_510351-2975.jpg") center/cover fixed;}
+
+.glass{
+    background:rgba(6,10,17,0.7);backdrop-filter:blur(18px);border-radius:20px;padding:40px;
+    border:1px solid rgba(255,255,255,0.12);box-shadow:0 18px 45px rgba(0,0,0,0.8);
+}
+
+h2.section-title{font-size:32px;margin-bottom:10px;}
+.section-sub{font-size:14px;opacity:.8;}
+
+.search-box{
+    margin-top:25px;margin-bottom:15px;display:flex;align-items:center;gap:10px;
+    padding:12px 18px;border-radius:14px;background:rgba(0,0,0,0.65);border:1px solid rgba(255,255,255,0.12);
+}
+.search-box input{
+    flex:1;border:none;background:transparent;color:#fff;outline:none;font-size:14px;
+}
+.search-box span{font-size:13px;opacity:.8;}
+
+.movies{
+    margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:25px;
+}
+.card{
+    background:rgba(0,0,0,0.6);border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);
+    position:relative;transform:translateY(25px);opacity:0;transition:0.5s;
+}
+.card.show{transform:translateY(0);opacity:1;}
+.card::before{
+    content:"";position:absolute;inset:0;background:radial-gradient(circle at top,#ff4e8850,transparent 70%);
+    opacity:0;transition:.4s;
+}
+.card:hover::before{opacity:1;}
+.card img{width:100%;height:300px;object-fit:cover;}
+.card-content{padding:15px 16px 18px;position:relative;z-index:1;}
+.card-content h3{font-size:18px;}
+.card-content p{font-size:13px;opacity:.8;margin-top:4px;}
+
+.trailer-btn{
+    display:inline-block;margin-top:10px;padding:8px 16px;background:#ff4e88;border-radius:16px;
+    text-decoration:none;color:white;font-size:12px;box-shadow:0 0 12px rgba(255,78,136,0.8);transition:.3s;
+}
+.trailer-btn:hover{transform:translateY(-1px) scale(1.03);}
+
+.synopsis-grid{
+    margin-top:25px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;
+}
+.synopsis-card{
+    padding:18px 18px 20px;border-radius:16px;background:rgba(0,0,0,0.6);
+    border:1px solid rgba(255,255,255,0.1);transform:translateY(25px);opacity:0;transition:0.5s;
+}
+.synopsis-card.show{transform:translateY(0);opacity:1;}
+.synopsis-card h3{margin-bottom:6px;}
+.synopsis-meta{font-size:12px;opacity:.75;margin-bottom:6px;}
+.synopsis-card p{font-size:13px;line-height:1.5;}
+
+.about-text{margin-top:15px;font-size:14px;line-height:1.7;opacity:.92;}
+.about-columns{
+    margin-top:25px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;font-size:13px;
+}
+.about-columns ul{padding-left:18px;line-height:1.7;}
+
+input,textarea{
+    width:100%;padding:12px;border-radius:10px;border:1px solid #555;margin-bottom:15px;
+    background:rgba(255,255,255,0.08);color:white;outline:none;
+}
+textarea{resize:vertical;}
+
+footer{
+    background:radial-gradient(circle at top,#ff4e8840,#050609 55%);padding:25px 70px;border-top:1px solid rgba(255,255,255,0.1);
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:13px;
+}
+footer a{color:#ffb3ce;text-decoration:none;}
+.footer-links{display:flex;gap:16px;}
+
+@keyframes fadeUp{to{opacity:1;transform:translateY(0);}}
+
+@media(max-width:768px){
+    .topnav{padding:14px 20px;}
+    section{padding:90px 20px;}
+    .hero-content h2{font-size:40px;}
+    footer{padding:20px;}
+    .side-nav{right:12px;}
+}
+</style>
+</head>
+<body>
+
+<div class="topnav">
+    <h1>CINEMATIC WAVE</h1>
+    <ul>
+        <li><a href="#home">HOME</a></li>
+        <li><a href="#about">ABOUT</a></li>
+        <li class="dropdown">
+            <a href="#popular">MOST POPULAR ▾</a>
+            <div class="dropdown-menu">
+                <a href="#pushpa">Pushpa</a>
+                <a href="#harrypotter">Harry Potter</a>
+            </div>
+        </li>
+        <li><a href="#contact">CONTACTS</a></li>
+    </ul>
+</div>
+
+<div class="side-nav">
+    <a href="#home" class="dot active-dot"></a>
+    <a href="#languages" class="dot"></a>
+    <a href="#synopsis" class="dot"></a>
+    <a href="#about" class="dot"></a>
+    <a href="#contact" class="dot"></a>
+</div>
+
+<div id="home" class="hero">
+    <div class="hero-content">
+        <h2><span class="hero-accent">Cinematic</span> Wave</h2>
+        <p>Streamlined hub for Telugu, Hindi and English movies – crafted with a cinematic experience.</p>
+        <a class="btn btn-primary" href="#languages">Explore Library</a>
+        <a class="btn" href="#synopsis">View Synopsis</a>
+    </div>
+</div>
+
+<section id="languages" class="section-bg">
+    <div class="section-inner glass">
+        <h2 class="section-title">Movie Library</h2>
+        <p class="section-sub">Browse key titles across languages. Use the search to find movies.</p>
+
+        <div class="search-box">
+            <span>🔍</span>
+            <input id="searchInput" type="text" placeholder="Search movie...">
+        </div>
+
+        <h3 style="margin-top:20px;">TELUGU</h3>
+        <div class="movies">
+
+            <div class="card movie-card" data-title="hi nanna">
+                <img src="C:\Users\LENOVO\OneDrive\Desktop\Webpage\hii nanna.png">
+                <div class="card-content">
+                    <h3>Hi Nanna</h3>
+                    <p>Romantic · Drama · 2023</p>
+                    <a class="trailer-btn" href="C:\Users\LENOVO\OneDrive\Desktop\Webpage\aifaceswap-Hi Nanna - Official Trailer _ Nani _ Mrunal T _ Baby Kiara K_ Shouryuv _ Hesham Abdul Wahab.mp4" target="_blank">Trailer</a>
+                </div>
+            </div>
+
+            <div id="pushpa" class="card movie-card" data-title="pushpa">
+                <img src="C:\Users\LENOVO\OneDrive\Desktop\Webpage\pushpa.png">
+                <div class="card-content">
+                    <h3>Pushpa</h3>
+                    <p>Action · Thriller · 2021</p>
+                    <a class="trailer-btn" href="C:\Users\LENOVO\OneDrive\Desktop\Webpage\aifaceswap-Pushpa Official Trailer _ Allu Arjun _ Rashmika _ Fahadh Faasil _ Sukumar _ DSP _ 17th Dec.mp4">Trailer</a>
+                </div>
+            </div>
+
+        </div>
+
+        <h3 style="margin-top:25px;">HINDI</h3>
+        <div class="movies">
+
+            <div class="card movie-card" data-title="animal">
+                <img src="">
+                <div class="card-content">
+                    <h3>Animal</h3>
+                    <p>Action · Crime · 2023</p>
+                    <a class="trailer-btn" href="C:\Users\LENOVO\OneDrive\Desktop\Webpage\aifaceswap-ANIMAL (OFFICIAL TRAILER)_ Ranbir Kapoor _ Rashmika M, Anil K, Bobby D _ Sandeep Vanga _ Bhushan K.mp4" target="_blank">Trailer</a>
+                </div>
+            </div>
+
+            <div class="card movie-card" data-title="shershaah">
+                <img src="C:\Users\LENOVO\OneDrive\Desktop\Webpage\shershaah.png">
+                <div class="card-content">
+                    <h3>Shershaah</h3>
+                    <p>War · Biography · 2021</p>
+                    <a class="trailer-btn" href="C:\Users\LENOVO\OneDrive\Desktop\Webpage\aifaceswap-Shershaah - Official Trailer _ Vishnu Varadhan _ Sidharth Malhotra, Kiara Advani _ Aug 12 (1).mp4" target="_blank">Trailer</a>
+                </div>
+            </div>
+
+        </div>
+
+        <h3 style="margin-top:25px;" id="popular">ENGLISH</h3>
+        <div class="movies">
+
+            <div id="harrypotter" class="card movie-card" data-title="harry potter">
+                <img src="C:\Users\LENOVO\OneDrive\Desktop\Webpage\5.png">
+                <div class="card-content">
+                    <h3>Harry Potter</h3>
+                    <p>Fantasy · Adventure · 2010</p>
+                    <a class="trailer-btn" href="C:\Users\LENOVO\OneDrive\Desktop\Webpage\aifaceswap-Harry Potter and the Sorcerer's Stone (2001) Official Trailer - Daniel Radcliffe Movie HD.mp4" target="_blank">Trailer</a>
+                </div>
+            </div>
+
+            <div class="card movie-card" data-title="twilight">
+                <img src="C:\Users\LENOVO\OneDrive\Desktop\Webpage\image copy 3.png">
+                <div class="card-content">
+                    <h3>Twilight</h3>
+                    <p>Romance · Fantasy · 2008</p>
+                    <a class="trailer-btn" href="C:\Users\LENOVO\OneDrive\Desktop\Webpage\aifaceswap-Twilight_ Breaking Dawn Part 1 (2011) Official Movie Trailer HD.mp4" target="_blank">Trailer</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section id="synopsis" class="section-bg">
+    <div class="section-inner glass">
+        <h2 class="section-title">Movie Synopsis</h2>
+        <p class="section-sub">Quick narrative overview for each title.</p>
+
+        <div class="synopsis-grid">
+            <div class="synopsis-card">
+                <h3>Hi Nanna</h3>
+                <div class="synopsis-meta">Romantic Drama · 2023</div>
+                <p>A single father’s emotional journey takes a new turn when a mysterious woman steps in, reshaping their world.</p>
+            </div>
+
+            <div class="synopsis-card">
+                <h3>Pushpa</h3>
+                <div class="synopsis-meta">Action Thriller · 2021</div>
+                <p>A labourer rises fearlessly in the red sanders underworld, facing rivalry, survival, and ultimate domination.</p>
+            </div>
+
+            <div class="synopsis-card">
+                <h3>Animal</h3>
+                <div class="synopsis-meta">Action Crime · 2023</div>
+                <p>A violent tale of a son obsessed with earning his father’s love, leading him down a path of rage and vengeance.</p>
+            </div>
+
+            <div class="synopsis-card">
+                <h3>Shershaah</h3>
+                <div class="synopsis-meta">War Biography · 2021</div>
+                <p>The inspiring journey of Captain Vikram Batra, capturing his courage, sacrifice, and legacy in the Kargil War.</p>
+            </div>
+
+            <div class="synopsis-card">
+                <h3>Harry Potter</h3>
+                <div class="synopsis-meta">Fantasy Adventure · 2010</div>
+                <p>The final battle unfolds as Harry seeks Horcruxes and confronts destiny in the greatest wizarding showdown.</p>
+            </div>
+
+            <div class="synopsis-card">
+                <h3>Twilight</h3>
+                <div class="synopsis-meta">Romance Fantasy · 2008</div>
+                <p>A forbidden love grows between Bella and the vampire Edward, pulling her into a world of danger and devotion.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="about" class="section-bg">
+    <div class="section-inner glass">
+        <h2 class="section-title">About Cinematic Wave</h2>
+        <p class="about-text">
+            Cinematic Wave is a refined movie showcase designed to feel like a modern OTT landing page.
+            Built with aesthetics and clarity in mind, it highlights curated Telugu, Hindi and English titles
+            through cinematic UI, smooth motion, and visually rich presentation.
+        </p>
+
+        <div class="about-columns">
+            <div>
+                <h4>Focus Areas</h4>
+                <ul>
+                    <li>Clean visual storytelling</li>
+                    <li>Responsive and modern layouts</li>
+                    <li>High-quality visuals and trailers</li>
+                    <li>Cinematic animations and effects</li>
+                </ul>
+            </div>
+            <div>
+               
+                
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="contact" class="section-bg">
+    <div class="section-inner glass">
+        <h2 class="section-title">Contact & Subscribe</h2>
+        <p class="section-sub">Stay connected or send a quick message.</p>
+
+        <h3 style="margin-top:20px;">Subscribe</h3>
+        <input type="email" placeholder="Your Email">
+        <a class="btn btn-primary">Subscribe</a>
+
+        <h3 style="margin-top:30px;">Message Us</h3>
+        <input type="text" placeholder="Full Name">
+        <input type="email" placeholder="Email">
+        <textarea rows="5" placeholder="Your Message"></textarea>
+        <a class="btn">Send</a>
+    </div>
+</section>
+
+<footer>
+    <div>© 2025 Cinematic Wave. All Rights Reserved.</div>
+    <div class="footer-links">
+        <a href="#home">Home</a>
+        <a href="#languages">Library</a>
+        <a href="#synopsis">Synopsis</a>
+    </div>
+</footer>
+
+<script>
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('show');});
+},{threshold:0.15});
+document.querySelectorAll('.card,.synopsis-card').forEach(el=>observer.observe(el));
+
+const searchInput=document.getElementById('searchInput');
+const movieCards=document.querySelectorAll('.movie-card');
+searchInput.addEventListener('input',()=>{
+  const q=searchInput.value.toLowerCase();
+  movieCards.forEach(card=>{
+    card.style.display=card.dataset.title.includes(q)?'block':'none';
+  });
+});
+
+const sections=['home','languages','synopsis','about','contact'].map(id=>document.getElementById(id));
+const dots=document.querySelectorAll('.side-nav .dot');
+const sectionObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      dots.forEach((dot,i)=>dot.classList.toggle('active-dot',sections[i].id===entry.target.id));
+    }
+  });
+},{threshold:0.4});
+sections.forEach(sec=>sectionObserver.observe(sec));
+</script>
+
+</body>
+</html>
+
